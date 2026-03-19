@@ -1,0 +1,1482 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Autoridade Estelar | Maestria Geo (24-Bit SNES Edition)</title>
+    <style>
+        /* Fonte mais suave e avançada, lembrando interfaces de sci-fi do SNES/Arcades */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+
+        :root {
+            /* Paleta expandida "24-bits" com gradientes e transparências */
+            --bg-color: #050914;
+            --text-color: #e0f7fa;
+            --primary: #00e5ff;   /* Ciano neon vibrante */
+            --primary-dark: #008ba3;
+            --secondary: #d500f9; /* Roxo/Magenta neon */
+            --secondary-dark: #8c00a8;
+            --panel-bg-start: rgba(10, 15, 35, 0.85);
+            --panel-bg-end: rgba(30, 10, 50, 0.85);
+            --snes-menu-border: #f0f0f0;
+        }
+
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Orbitron', sans-serif;
+            user-select: none;
+        }
+
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            touch-action: none;
+            position: relative;
+        }
+
+
+        /* Efeito Scanline de TV de Tubo (CRT) típico da era SNES */
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0),
+                rgba(255, 255, 255, 0) 50%,
+                rgba(0, 0, 0, 0.1) 50%,
+                rgba(0, 0, 0, 0.1)
+            );
+            background-size: 100% 4px;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+
+        .screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: radial-gradient(circle at center, #111a30 0%, var(--bg-color) 100%);
+            transition: opacity 0.8s ease-in-out;
+            padding: 20px;
+            text-align: center;
+        }
+
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+
+        /* Telas Iniciais */
+        #intro-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin: 0;
+            text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary-dark);
+            letter-spacing: 2px;
+        }
+        #intro-subtitle {
+            font-size: 1.2rem;
+            margin-top: 15px;
+            text-shadow: 0 0 8px var(--secondary);
+            letter-spacing: 1px;
+        }
+        .type-cursor {
+            animation: blink 1s step-end infinite;
+            display: inline-block;
+            margin-left: 5px;
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+
+        /* Home & UI Styles */
+        .title { 
+            color: #fff; 
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.8), 0 0 15px var(--primary), 0 0 30px var(--secondary); 
+            font-size: 3rem; 
+            margin-bottom: 30px; 
+            line-height: 1.2; 
+            font-weight: 900;
+        }
+        
+        .btn {
+            background: linear-gradient(180deg, #111, #000);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 8px; /* Bordas arredondadas SNES */
+            padding: 15px 25px;
+            font-size: 1.2rem; 
+            font-weight: bold;
+            cursor: pointer; 
+            text-transform: uppercase;
+            box-shadow: 0 4px 0 var(--primary-dark), 0 0 15px rgba(0, 229, 255, 0.4); 
+            transition: all 0.1s;
+            text-decoration: none; 
+            display: inline-block; 
+            margin: 10px;
+            letter-spacing: 1px;
+        }
+        .btn:active { 
+            box-shadow: 0 0 0 var(--primary-dark), 0 0 5px rgba(0, 229, 255, 0.4); 
+            transform: translateY(4px); 
+        }
+        .btn:hover {
+            background: linear-gradient(180deg, #222, #111);
+            box-shadow: 0 4px 0 var(--primary-dark), 0 0 25px var(--primary); 
+            color: #fff;
+        }
+        .btn.blink { animation: pulse-glow-btn 2s infinite; }
+
+
+        .floating-box {
+            margin-top: 30px; 
+            border: 2px solid rgba(0, 229, 255, 0.5); 
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 0.9rem; 
+            line-height: 1.6; 
+            background: rgba(0, 0, 0, 0.6); 
+            box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.1);
+            max-width: 450px;
+            backdrop-filter: blur(4px); /* Efeito translúcido moderno/avançado */
+        }
+
+
+        /* === GAME WORLD (OPEN MAP) === */
+        #game-container {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            overflow: hidden; 
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+        }
+
+
+        #world {
+            position: absolute; top: 0; left: 0;
+            width: 3500px; height: 3500px;
+            transform-origin: 0 0; will-change: transform;
+            /* Fundo de estrelas com gradientes e brilhos "24-bits" */
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 50px 160px, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+                radial-gradient(4px 4px at 90px 40px, rgba(0,229,255,0.8), rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 130px 80px, rgba(213,0,249,0.8), rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            /* Nebulosa de fundo */
+            box-shadow: inset 0 0 1000px rgba(0,0,0,0.8);
+            animation: scroll-stars 100s linear infinite;
+        }
+
+
+        /* Elementos Decorativos */
+        .bg-star-block {
+            position: absolute; 
+            background: #fff; 
+            border-radius: 50%; /* Estrelas redondas e suaves */
+            box-shadow: 0 0 8px #fff;
+            z-index: 1;
+        }
+        .dummy-planet {
+            position: absolute; font-size: 3rem; z-index: 3; opacity: 0.8;
+            filter: drop-shadow(0 0 15px rgba(255,255,255,0.2));
+            animation: float-slow 6s ease-in-out infinite;
+        }
+        .comet {
+            position: absolute; color: #fff; font-size: 1.1rem; white-space: nowrap;
+            text-shadow: 0 0 5px var(--primary), 0 0 10px var(--primary-dark); z-index: 2; pointer-events: none;
+            text-align: center; line-height: 1.5; font-weight: bold;
+            animation: fade-comet 4s ease-in-out infinite alternate; opacity: 0.9;
+        }
+
+
+        /* Interactables */
+        .target-planet {
+            position: absolute; font-size: 5rem; 
+            z-index: 4; transform: translate(-50%, -50%);
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.1));
+            transition: all 0.3s ease;
+        }
+        .target-planet.active {
+            /* Brilho suave estilo SNES Mode 7 */
+            animation: pulse-glow-primary 1.5s ease-in-out infinite; 
+            cursor: pointer;
+            filter: drop-shadow(0 0 20px var(--primary));
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        .target-planet.done { opacity: 0.3; filter: grayscale(1) brightness(0.5); transform: translate(-50%, -50%) scale(0.9); }
+
+
+        /* Easter Egg & Bowie Entities no Mapa */
+        .easter-egg-entity {
+            position: absolute; width: 70px; height: 70px; z-index: 6; transform: translate(-50%, -50%);
+            animation: float 3s ease-in-out infinite, pulse-glow-secondary 2s ease-in-out infinite; cursor: pointer;
+            border-radius: 50%; object-fit: cover; border: 2px solid var(--secondary);
+            background: rgba(0,0,0,0.5);
+        }
+
+
+        #player {
+            position: absolute; font-size: 4rem; 
+            z-index: 5; transform: translate(-50%, -50%) rotate(90deg);
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
+            transition: transform 0.1s linear;
+        }
+
+
+        /* === HUD & UI OVERLAYS (Estilo RPG 16/24 bits) === */
+        #persistent-logo {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            font-size: 2rem; z-index: 45; font-weight: 900;
+            text-shadow: 0 2px 4px #000, 0 0 10px rgba(255,255,255,0.3);
+            color: #fff; pointer-events: none;
+        }
+
+
+        #hud {
+            position: absolute; top: 20px; left: 20px; display: flex; flex-direction: column; gap: 8px;
+            font-size: 1rem; z-index: 50; 
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(20,20,40,0.8));
+            padding: 15px; border-radius: 8px; border: 2px solid var(--primary-dark);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            color: #fff; font-weight: bold; text-shadow: 1px 1px 2px #000;
+        }
+
+
+        /* Minimap */
+        #minimap-container {
+            position: absolute; bottom: 20px; left: 20px; width: 160px; height: 160px;
+            background: rgba(0, 10, 20, 0.7); border: 2px solid var(--primary); 
+            border-radius: 50%; /* Minimapa circular moderno */
+            z-index: 50; overflow: hidden; box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+            backdrop-filter: blur(2px);
+        }
+        #minimap-title { display: none; } /* Oculto no design circular */
+        #minimap { position: relative; width: 100%; height: 100%; border-radius: 50%; }
+        .mm-dot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; }
+        .mm-player { width: 10px; height: 10px; background: #fff; z-index: 10; box-shadow: 0 0 5px #fff; }
+        .mm-target { width: 12px; height: 12px; background: var(--primary); animation: blink 1s step-end infinite; z-index: 5; box-shadow: 0 0 8px var(--primary); }
+
+
+        /* Guide Arrow */
+        #guide-arrow {
+            position: absolute; top: 50%; left: 50%; font-size: 2.5rem; color: var(--primary);
+            filter: drop-shadow(0 0 10px var(--primary)); z-index: 40; transform-origin: 0 0; opacity: 0.8; pointer-events: none;
+        }
+
+
+        /* Audio & Music Controls */
+        #audio-controls, #music-controls, #site-link-btn {
+            position: absolute; right: 20px; z-index: 50; 
+            background: rgba(0,0,0,0.6); border: 2px solid; border-radius: 50%;
+            width: 50px; height: 50px; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; font-size: 1.5rem; text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5); backdrop-filter: blur(2px); transition: transform 0.2s;
+        }
+        #audio-controls:hover, #music-controls:hover, #site-link-btn:hover { transform: scale(1.1); }
+        
+        #audio-controls { top: 20px; border-color: var(--secondary); }
+        #site-link-btn { top: 80px; border-color: #fff; }
+        #music-controls { top: 140px; border-color: var(--primary); }
+
+
+        /* Mini Player Musical */
+        #mini-player {
+            position: absolute; top: 200px; right: 20px; z-index: 60; 
+            background: linear-gradient(180deg, rgba(10,20,40,0.95), rgba(0,0,0,0.95));
+            border: 2px solid var(--primary); border-radius: 8px; padding: 15px; 
+            display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 15px rgba(0,229,255,0.3);
+            width: 240px;
+        }
+        .scrolling-text-container {
+            width: 100%; overflow: hidden; white-space: nowrap; box-sizing: border-box;
+            background: rgba(0,0,0,0.6); border: 1px solid var(--primary-dark);
+            padding: 8px 5px; border-radius: 4px;
+        }
+        .scrolling-text {
+            display: inline-block; padding-left: 100%; 
+            animation: scroll-left 12s linear infinite;
+            color: var(--secondary); font-size: 0.85rem; text-shadow: 0 0 5px var(--secondary); font-weight: bold;
+        }
+        @keyframes scroll-left {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+        .player-controls { display: flex; justify-content: center; gap: 15px; }
+
+
+        .music-btn {
+            background: rgba(0,0,0,0.5); color: #fff; border: 1px solid var(--primary-dark); 
+            border-radius: 4px; cursor: pointer; font-size: 1.2rem; padding: 8px 15px; text-align: center;
+            font-weight: bold; transition: all 0.2s; width: 60px; display: flex; justify-content: center; align-items: center;
+        }
+        .music-btn:hover { background: var(--primary); color: #000; box-shadow: 0 0 10px var(--primary); }
+
+
+        /* Logo Home */
+        #home-logo {
+            max-width: 80%; max-height: 40vh; object-fit: contain; margin-bottom: 20px;
+            animation: float 4s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(0, 229, 255, 0.3)); z-index: 10;
+            background: transparent !important; border: none !important; outline: none !important;
+        }
+
+
+        /* Mobile D-Pad (Estilizado) */
+        #dpad {
+            position: absolute; bottom: 20px; right: 20px; width: 160px; height: 160px;
+            z-index: 50; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; gap: 5px;
+        }
+        .dpad-btn {
+            background: linear-gradient(135deg, rgba(40,40,60,0.8), rgba(10,10,20,0.8)); 
+            border: 2px solid rgba(255,255,255,0.2); border-radius: 8px;
+            color: rgba(255,255,255,0.8); font-size: 1.5rem; display: flex; justify-content: center; align-items: center; cursor: pointer;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.1), 0 4px 6px rgba(0,0,0,0.5);
+            backdrop-filter: blur(2px); transition: all 0.1s;
+        }
+        .dpad-btn:active { 
+            background: var(--primary); color: #000; 
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.5); transform: translateY(2px);
+        }
+        #up { grid-column: 2; grid-row: 1; border-radius: 8px 8px 2px 2px; }
+        #left { grid-column: 1; grid-row: 2; border-radius: 8px 2px 2px 8px; }
+        #right { grid-column: 3; grid-row: 2; border-radius: 2px 8px 8px 2px; }
+        #down { grid-column: 2; grid-row: 3; border-radius: 2px 2px 8px 8px; }
+
+
+        /* RPG Menus / Modals (Estilo SNES Final Fantasy/Chrono Trigger) */
+        #quiz-overlay, #easter-egg-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px);
+            z-index: 80; display: flex; justify-content: center; align-items: center;
+        }
+        #quiz-panel, .modal {
+            background: linear-gradient(135deg, var(--panel-bg-start), var(--panel-bg-end));
+            border: 3px solid var(--snes-menu-border); 
+            border-radius: 12px; padding: 25px; 
+            width: 90%; max-width: 650px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,255,255,0.1);
+            position: relative;
+        }
+        /* Detalhe nos cantos do modal para dar aquele charme 16-bits */
+        #quiz-panel::before, .modal::before {
+            content: ''; position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px;
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; pointer-events: none;
+        }
+
+
+        .timer-bar-container { 
+            width: 100%; height: 15px; border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.5); margin-bottom: 25px; 
+            background: rgba(0,0,0,0.5); overflow: hidden;
+        }
+        #timer-bar { 
+            height: 100%; width: 100%; 
+            background: linear-gradient(90deg, var(--primary), #84ffff); 
+            transition: width 0.1s linear, background-color 0.3s ease; 
+        }
+        #question-text { 
+            font-size: 1.1rem; line-height: 1.6; margin-bottom: 25px; min-height: 60px; 
+            text-shadow: 1px 1px 2px #000; font-weight: bold;
+        }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn {
+            background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(0,0,0,0.4));
+            color: #fff; border: 2px solid #555; border-radius: 6px; 
+            padding: 15px; font-size: 0.9rem; line-height: 1.4;
+            cursor: pointer; text-align: left; transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .option-btn:hover { 
+            border-color: var(--primary); 
+            background: linear-gradient(180deg, rgba(0,229,255,0.2), rgba(0,0,0,0.6));
+            box-shadow: 0 0 15px rgba(0,229,255,0.4); transform: translateY(-2px); 
+        }
+
+
+        /* Modals Genericos */
+        .modal {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 90; text-align: center; 
+        }
+        .modal-text { font-size: 1rem; line-height: 1.6; margin-bottom: 25px; text-align: left; text-shadow: 1px 1px 2px #000;}
+        
+        /* Modals Text & Types */
+        #easter-egg-dialogue { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px; }
+        .typewriter-text { flex: 1; text-align: left; font-size: 1.1rem; line-height: 1.6; min-height: 100px; color: #fff; text-shadow: 1px 1px 2px #000;}
+        .cursor { display: inline-block; width: 10px; height: 18px; background: var(--primary); animation: blink 1s step-end infinite; }
+        
+        /* End Screen */
+        .result-box { 
+            background: linear-gradient(135deg, var(--panel-bg-start), var(--panel-bg-end));
+            border: 3px solid var(--primary); border-radius: 12px;
+            padding: 40px; max-width: 650px; width: 90%; 
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.4); 
+            position: relative;
+        }
+        .score { font-size: 3rem; color: var(--primary); font-weight: 900; margin: 20px 0; text-shadow: 0 0 20px rgba(0,229,255,0.6);}
+        .coupon { 
+            background: linear-gradient(90deg, var(--secondary-dark), var(--secondary)); 
+            color: #fff; padding: 15px 30px; font-size: 1.8rem; font-weight: bold;
+            margin: 20px 0; border: 2px dashed #fff; border-radius: 8px;
+            display: inline-block; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .actions { display: flex; flex-direction: column; gap: 15px; margin-top: 25px; }
+        .footer-note { font-size: 0.7rem; color: #aaa; margin-top: 30px; letter-spacing: 1px; }
+
+
+        /* Animations Suaves/24-bits */
+        @keyframes scroll-stars {
+            from { background-position: 0 0; }
+            to { background-position: -2000px 2000px; }
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes float-slow { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(5deg); } }
+        
+        @keyframes pulse-glow-primary { 
+            0%, 100% { filter: drop-shadow(0 0 15px var(--primary)); transform: translate(-50%, -50%) scale(1); } 
+            50% { filter: drop-shadow(0 0 35px var(--primary)); transform: translate(-50%, -50%) scale(1.1); } 
+        }
+        @keyframes pulse-glow-secondary { 
+            0%, 100% { filter: drop-shadow(0 0 15px var(--secondary)); box-shadow: 0 0 15px var(--secondary); transform: translate(-50%, -50%) scale(1); } 
+            50% { filter: drop-shadow(0 0 35px var(--secondary)); box-shadow: 0 0 35px var(--secondary); transform: translate(-50%, -50%) scale(1.1); } 
+        }
+        @keyframes pulse-glow-btn {
+            0%, 100% { box-shadow: 0 4px 0 var(--primary-dark), 0 0 15px rgba(0, 229, 255, 0.4); }
+            50% { box-shadow: 0 4px 0 var(--primary-dark), 0 0 25px rgba(0, 229, 255, 1); }
+        }
+        @keyframes fade-comet {
+            0% { opacity: 0.5; filter: drop-shadow(0 0 5px var(--primary)); }
+            100% { opacity: 1; filter: drop-shadow(0 0 20px var(--primary)); }
+        }
+
+
+        /* Responsiveness: Reposicionamento exclusivo mobile */
+        @media (max-width: 800px) {
+            #intro-title { font-size: 2rem; }
+            #intro-subtitle { font-size: 0.9rem; }
+            #persistent-logo { font-size: 1.5rem; top: 10px; }
+            .title { font-size: 2rem; }
+            #player { font-size: 3rem; }
+            .target-planet { font-size: 4rem; }
+            #hud { top: 50px; left: 10px; font-size: 0.8rem; padding: 10px;} 
+            #minimap-container { width: 120px; height: 120px; }
+            #easter-egg-dialogue { flex-direction: column; align-items: center; }
+            .comet { font-size: 0.9rem; }
+            
+            #audio-controls { top: 60px; width: 40px; height: 40px; font-size: 1.2rem; }
+            #site-link-btn { top: 110px; width: 40px; height: 40px; font-size: 1.2rem; }
+            #music-controls { top: 160px; width: 40px; height: 40px; font-size: 1.2rem; }
+            #mini-player { top: 210px; }
+            
+            .option-btn { font-size: 0.8rem; padding: 10px; }
+            #question-text { font-size: 0.9rem; }
+        }
+        @media (min-width: 801px) { #dpad { display: none; } }
+    </style>
+</head>
+<body>
+
+
+    <audio id="bgm" preload="auto"></audio>
+
+
+    <div id="auth-screen" class="screen">
+        <h1 style="color: var(--primary); font-size: 2rem; margin-bottom: 30px; text-shadow: 0 0 20px var(--primary); font-weight: 900;">INICIALIZAR SISTEMA</h1>
+        <button class="btn blink" onclick="startSystem()">[ LIGAR MOTORES ]</button>
+    </div>
+
+
+    <div id="intro-screen" class="screen hidden">
+        <h1 id="intro-title"></h1>
+        <h2 id="intro-subtitle" class="hidden"></h2>
+        <div id="intro-credits" class="hidden" style="position: absolute; bottom: 30px; font-size: 0.6rem; color: #888; letter-spacing: 2px; text-transform: uppercase;">game criado por wendell soares</div>
+    </div>
+
+
+    <div id="home-screen" class="screen hidden">
+        <img src="https://maestriageo.com.br/wp-content/uploads/2026/02/logo-game-maestria-geo-seo-para-ia-autoridade-estelar-1.png" id="home-logo" alt="Autoridade Estelar">
+        <button class="btn blink" onclick="initGame()">▶ INICIAR EXPLORAÇÃO</button>
+        <div class="floating-box">
+            Voe até os planetas brilhantes!<br><br>
+            Siga a bússola e o mapa astral.<br>
+            Use setas, WASD ou toque.
+        </div>
+    </div>
+
+
+    <div id="game-container" class="hidden">
+        <div id="persistent-logo">maestr<span style="color: var(--primary);">IA GEO</span></div>
+        <div id="world">
+            <div id="player">🚀</div>
+        </div>
+
+
+        <div id="hud">
+            <div>FASES: <span id="fase-display" style="color: var(--primary);">1/10</span></div>
+            <div>AUTORIDADE: <span id="score-display" style="color: #ffeb3b;">0</span></div>
+        </div>
+
+
+        <div id="minimap-container">
+            <div id="minimap-title">MAPA ASTRAL</div>
+            <div id="minimap">
+                <div id="mm-player" class="mm-dot mm-player"></div>
+                <div id="mm-target" class="mm-dot mm-target"></div>
+            </div>
+        </div>
+
+
+        <div id="audio-controls" onclick="toggleMute()" title="Som">🔊</div>
+        <div id="site-link-btn" onclick="openSiteConfirm()" title="Acessar Maestria Geo">⭐</div>
+        <div id="music-controls" onclick="toggleMiniPlayer()" title="Música">🎵</div>
+
+
+        <!-- Mini Player -->
+        <div id="mini-player" class="hidden">
+            <div class="scrolling-text-container">
+                <div class="scrolling-text" id="track-name-display">Starman - David Bowie</div>
+            </div>
+            <div class="player-controls">
+                <button class="music-btn" id="play-pause-btn" onclick="togglePlayPause()">⏸</button>
+                <button class="music-btn" onclick="nextTrack()">⏭</button>
+            </div>
+        </div>
+
+
+        <div id="guide-arrow">➤</div>
+
+
+        <div id="dpad">
+            <div class="dpad-btn" id="up">▲</div>
+            <div class="dpad-btn" id="left">◀</div>
+            <div class="dpad-btn" id="right">▶</div>
+            <div class="dpad-btn" id="down">▼</div>
+        </div>
+
+
+        <div id="quiz-overlay" class="hidden">
+            <div id="quiz-panel">
+                <div class="timer-bar-container"><div id="timer-bar"></div></div>
+                <div id="question-text">Pergunta vai aqui...</div>
+                <div class="options" id="options-container"></div>
+            </div>
+        </div>
+
+
+        <div id="feedback-modal" class="modal hidden">
+            <h3 id="feedback-title" style="margin-bottom: 20px; color: var(--primary); font-size: 1.5rem; text-shadow: 0 0 10px var(--primary);"></h3>
+            <div id="feedback-text" class="modal-text">Explicação aqui...</div>
+            <button class="btn" onclick="closeFeedback()">CONTINUAR ▶</button>
+        </div>
+
+
+        <!-- Modal Evoluído do David Bowie -->
+        <div id="bowie-modal" class="modal hidden">
+            <h3 style="color: var(--secondary); margin-bottom: 20px; font-size: 1.5rem; text-shadow: 0 0 10px var(--secondary);">CONSELHO DE MESTRE</h3>
+            <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px; perspective: 1000px;" id="easter-egg-dialogue">
+                <div style="text-align: center; width: 140px; flex-shrink: 0;">
+                    <img src="https://maestriageo.com.br/wp-content/uploads/2026/02/maestria-geo-24-bits-david-bowie.png" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--secondary); box-shadow: 0 0 15px var(--secondary); object-fit: cover; margin-bottom: 10px;">
+                    <div style="color: #fff; font-weight: bold; font-size: 0.95rem; text-shadow: 1px 1px 2px #000;">David Bowie</div>
+                    <div style="color: var(--primary); font-size: 0.7rem; margin-top: 5px; text-shadow: 1px 1px 2px #000; text-transform: uppercase;">o maior de todos os tempos</div>
+                </div>
+                <div id="bowie-card-inner" style="flex: 1; position: relative; transition: transform 0.8s; transform-style: preserve-3d; min-height: 180px;">
+                    <div id="bowie-front" style="backface-visibility: hidden; position: absolute; width: 100%; top: 0; left: 0;">
+                        <div class="typewriter-text"><span id="bowie-text-container"></span><span class="cursor"></span></div>
+                    </div>
+                    <div id="bowie-back" style="backface-visibility: hidden; position: absolute; width: 100%; top: 0; left: 0; transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; height: 100%; text-align: center;">
+                        <div style="color: var(--primary); font-size: 1.1rem; font-style: italic; line-height: 1.6; text-shadow: 0 0 10px var(--primary);">
+                            "O amanhã pertence àqueles que podem escutá-lo chegando."<br><br><span style="font-size: 0.9rem; color: #fff; text-shadow: none;">- David Bowie</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button id="bowie-continue-btn" class="btn hidden" style="border-color: var(--secondary); color: var(--text-color); background: linear-gradient(180deg, var(--secondary-dark), #000); margin-top: 15px;" onclick="finishBowieEncounter()">SEGUIR A JORNADA</button>
+        </div>
+
+
+        <!-- Modal dos Easter Eggs (Bônus) -->
+        <div id="easter-egg-overlay" class="hidden">
+            <div class="modal">
+                <h3 style="color: var(--secondary); margin-bottom: 20px; font-size: 1.5rem; text-shadow: 0 0 10px var(--secondary);">BÔNUS</h3>
+                <div id="easter-egg-dialogue">
+                    <div style="text-align: center; width: 140px; flex-shrink: 0;">
+                        <img id="ee-avatar-img" src="" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--secondary); box-shadow: 0 0 15px var(--secondary); object-fit: cover; margin-bottom: 10px;">
+                        <div id="ee-name" style="color: #fff; font-weight: bold; font-size: 0.95rem; text-shadow: 1px 1px 2px #000;"></div>
+                        <div id="ee-sub" style="color: var(--primary); font-size: 0.7rem; margin-top: 5px; text-shadow: 1px 1px 2px #000; text-transform: uppercase;"></div>
+                    </div>
+                    <div class="typewriter-text"><span id="ee-text-container"></span><span class="cursor"></span></div>
+                </div>
+                <button id="ee-continue-btn" class="btn hidden" style="border-color: var(--secondary); color: var(--text-color); background: linear-gradient(180deg, var(--secondary-dark), #000); margin-top: 15px;" onclick="closeEasterEggModal()">CONTINUAR</button>
+            </div>
+        </div>
+
+
+        <!-- Modal de Confirmação de Site -->
+        <div id="site-confirm-overlay" class="hidden" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); z-index: 100; display: flex; justify-content: center; align-items: center;">
+            <div class="modal" style="position: relative; top: auto; left: auto; transform: none;">
+                <h3 style="margin-bottom: 20px; color: var(--primary); font-size: 1.2rem; text-shadow: 0 0 10px var(--primary);">DESEJA IR AO SITE?</h3>
+                <div style="display: flex; justify-content: center; gap: 20px;">
+                    <button class="btn" onclick="executeSiteNavigation()">[ S ] SIM</button>
+                    <button class="btn" style="border-color: #ff5252; color: #ff5252; box-shadow: 0 4px 0 #b71c1c;" onclick="closeSiteConfirm()">[ N ] NÃO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="end-screen" class="screen hidden">
+        <div class="result-box">
+            <h2 style="text-shadow: 0 0 10px #fff; font-size: 2rem;">MISSÃO CONCLUÍDA</h2>
+            <div class="score"><span id="final-score">0</span> / 20</div>
+            <p id="end-message" style="font-size: 1rem; line-height: 1.5; margin-bottom: 20px; text-shadow: 1px 1px 2px #000;"></p>
+            
+            <div id="coupon-area" class="hidden">
+                <div class="coupon" id="coupon-code">CUPOM</div>
+                <p id="reward-text" style="font-size: 0.9rem; margin-bottom: 20px; text-shadow: 1px 1px 2px #000;"></p>
+                <div class="actions" id="action-buttons"></div>
+                <div style="margin-top: 35px;">
+                    <a href="https://maestriageo.com.br/" target="_blank" class="btn" style="border-color: #fff; color: #fff;">ACESSAR MAESTRIA GEO</a>
+                </div>
+            </div>
+            <p class="footer-note" id="date-footer"></p>
+        </div>
+    </div>
+
+
+    <script>
+        const questions = [
+            { q: "Sua banda digital acabou de fazer um show impecável. Amigos e parentes querem “cantar” sobre você nas avaliações do Google. Como fazer isso sem desafinar com o algoritmo?", obs: "🌍", options: [
+                { t: "Explicando a eles que devem contar a experiência real, com foto e perfil completinho, porque avaliar sem justificar pode ser lido como pouco relevante.", s: 2, f: "O Google olha contexto, detalhes e sinais de autenticidade. Quando a pessoa tem perfil com foto e completo, se justifica, a avaliação tem mais peso." },
+                { t: "Deixa rolar natural porque se for espontânea, o algoritmo também considera.", s: 1, f: "Mais ou menos. Quantidade ajuda, mas sem motivo claro e contexto, o Google trata como barulho de fundo e pode ser que nem dê atenção." },
+                { t: "Pede para não avaliarem porque o Google ”desconta” avaliações de pessoas próximas.", s: 0, f: "Se a experiência fizer sentido, não importa a proximidade com quem avalia, o Google cruza com outros sinais e usa para compor a reputação." },
+                { t: "Concentrar todas as avaliações em poucos dias para “explodir” o perfil de uma vez.", s: 0, f: "Picos artificiais soam suspeitos e se o algoritmo não entender a causa, pode haver penalidade grave e até banimento." }
+            ]},
+            { q: "Sua banda bomba no Instagram, muito engajamento e seguidores. Neste cenário, vale a pena pensar em ter site próprio?", obs: "🪐", options: [
+                { t: "Sim. As redes sociais são como shows em casas alugadas, mas o site é o seu próprio teatro, onde o Google encontra o repertório completo e organizado.", s: 2, f: "Um site próprio, otimizado para o Google, é como ser dono do seu próprio festival online. Ou seja, as redes ajudam, mas não substituem sua “casa de shows” oficial." },
+                { t: "Como algo importante, mas que pode ser, pelo menos por um tempo, substituída pelo Instagram.", s: 1, f: "Funciona no curto prazo, mas você fica refém do algoritmo de uma plataforma que muda as regras quando quiser. Sem site, sua banda quase não aparece no “festival” diário de buscas do Google." },
+                { t: "Como algo ultrapassado: ninguém mais acessa site, então o ideal é estar onde todos estão.", s: 0, f: "Até mesmo a sua rede social busca autoridade no Google. Sem site, você limita o público que pode te ouvir." },
+                { t: "Opcional, já que o Instagram “funciona como site” e o Google trata os dois praticamente do mesmo jeito.", s: 0, f: "O Google até indexa alguns perfis, mas não com a mesma profundidade e hierarquia de um site próprio bem estruturado." }
+            ]},
+            { q: "Sua banda de conteúdo decidiu lançar um “álbum” novo no blog. Por falta de tempo, vocês decidiram fazer um único “textão” caprichado e completo. É suficiente?", obs: "🌕", options: [
+                { t: "Não. O Google e os usuários premiam a constância, não um “hit isolado”. Além disso, as IAs priorizam a atualidade.", s: 2, f: "Conteúdo atualizado sinaliza que sua empresa está viva, acompanhando o mercado e respondendo dúvidas atuais. Um blog parado é como banda inativa há tempos." },
+                { t: "Ajuda um pouco, mas 1 artigo é melhor que nenhum.", s: 1, f: "Um conteúdo solitário pode até gerar tráfego, mas não cria a teia de autoridade constante." },
+                { t: "Se o texto for muito bom, ele pode te fazer “ganhar tempo” com o Google.", s: 0, f: "Quase nunca. Afinal, sem constância, o algoritmo pode nem considerar ler o seu texto com a profundidade que ele merece." },
+                { t: "Depende do tamanho. Um texto robusto vale por vários menores.", s: 0, f: "Tamanho não substitui frequência. Sem atividade constante, o Google e as IAs não conseguem encontrar um padrão do que você publica e avaliar corretamente." }
+            ]},
+            { q: "Você descobriu uma IA que escreve textos em segundos e sabe um prompt infalível para obter volume e qualidade com menor esforço. Como usar esse recurso sem virar playback aos olhos do Google?", obs: "🤖", options: [
+                { t: "Usar a IA como ferramenta mas revisar sempre e dar a sua assinatura humana.", s: 2, f: "O Google valoriza o EEAT. Na prática significa que quanto mais de IA houver num texto, mais autoridade terá quem foi a fonte que a IA usou para escrever." },
+                { t: "Deixar a IA escrever, mas revisar para corrigir possíveis erros.", s: 1, f: "Ajuda um pouco, mas sem o toque e experiência humana, o conteúdo vira música de elevador: passa, mas não marca." },
+                { t: "Copiar e colar o texto da IA porque como um bom prompt é infalível.", s: 0, f: "Nunca. Mesmo quando usuários não percebem o uso de IA, tudo produzido por elas possui um “código invisível” que os algoritmos registram." },
+                { t: "Publicar em um volume maior para compensar a profundidade.", s: 0, f: "Volume sem valor é perigoso porque costuma ir direto pro topo mas a qualquer mudança de ritmo ou análise melhor, o algoritmo derruba. E penaliza." }
+            ]},
+            { q: "Na hora de escrever, alguém da sua equipe insiste em incluir várias vezes a palavra-chave para ter mais chance de alcançar o topo. Isso funciona?", obs: "🛸", options: [
+                { t: "Não mais. O Google e as IAs já entendem o contexto e penalizam essa prática.", s: 2, f: "Os algoritmos leem contexto, intenção e semântica. Repetir palavras de modo artificial faz o texto perder naturalidade e pode derrubar o site no ranking." },
+                { t: "Mais ou menos. Repetir de modo natural e com variações é necessário.", s: 1, f: "Nem sempre. Atualmente, o Google e as IAs identificam o assunto se o texto for original e fluido. Logo, um bom texto exige cada vez menos um padrão técnico." },
+                { t: "Sim. Elas ajudam o algoritmo a identificar o assunto e mostrar autoridade no tema.", s: 0, f: "Essa prática ficou pra trás. O Google entende contexto e percebe exagero como tentativa de manipulação, não como prova de relevância." },
+                { t: "Sim, mas para que não haja punição, deve-se camuflar as palavras ao longo do texto.", s: 0, f: "Isso é black hat clássico. O Google lê o código e enxerga o que o usuário não enxerga. Tentar enganar o sistema com texto oculto é pedir punição." }
+            ]},
+            { q: "Seu site abre voando no PC mais ainda tem pequenos problemas no celular. Isso afeta a autoridade que o Google enxerga?", obs: "📱", options: [
+                { t: "Muito. O Google prioriza a versão mobile (Mobile-First) e ela pesa muito na avaliação da qualidade do site.", s: 2, f: "A maioria dos acessos vem de celulares. Se a experiência for ruim no mobile, o Google vai evitar te colocar no topo." },
+                { t: "Um pouco, porque é no PC onde as pessoas “trabalham de verdade”.", s: 1, f: "Mesmo em B2B, muitas buscas começam no smartphone. A versão mobile lenta afasta visitantes antes mesmo de pensar em conversão." },
+                { t: "Não. Quem dita a experiência é a internet da pessoa, não o site em si.", s: 0, f: "A responsabilidade por entregar uma página rápida é sua. O Google mede o desempenho em condições padrão e não recomenda páginas pesadas." },
+                { t: "Sim, mas só se o celular for muito antigo; do contrário, o Google “tolera” um site mais pesado.", s: 0, f: "O Google avalia a experiência média em conexões reais (3G/4G/5G) e dispositivos variados. Se o site for pesado, você perde posições. E pronto." }
+            ]},
+            { q: "No “Google Meu Negócio”, sua empresa tem nome, endereço e telefone. Isso é suficiente para ter destaque local?", obs: "🏪", options: [
+                { t: "Não. Quanto mais completo o perfil, maior a chance de o Google indicar.", s: 2, f: "Fotos, perguntas e respostas, produtos, categorias e horários mostram ao Google que sua empresa é real, ativa e confiável – a melhor opção para quem está perto." },
+                { t: "Sim, porque a pessoa só quer falar com alguém ou saber como chegar.", s: 1, f: "Antes de ligar, o usuário quer ver fotos, avaliações, detalhes e sinais de que você resolve o problema. Perfil vazio é como um cartaz amassado na porta do show." },
+                { t: "Sim. O algoritmo completa com base nas informações que encontra na internet.", s: 0, f: "O Google precisa da sua colaboração direta. Dados faltando ou inconsistentes prejudicam o posicionamento e podem fazer sua empresa nem aparecer." },
+                { t: "Não. O destaque local exige Google Ads; ou seja, é pago.", s: 0, f: "O perfil orgânico no mapa é gratuito e muito poderoso. Anúncios ajudam, mas não substituem um perfil bem cuidado, completo e bem avaliado." }
+            ]},
+            { q: "Um “produtor” digital te oferece um pacote com milhares de sites e promete divulgar seu nome por lá e fazer sua autoridade “explodir”. Isso ajuda?", obs: "🔗", options: [
+                { t: "Não. E pode gerar punições severas e arranhar sua reputação.", s: 2, f: "O Google avalia qualidade, não só quantidade. Um link confiável, de um bom “veículo”, vale muito mais do que milhares de links suspeitos." },
+                { t: "Depende do site e de como esses links são distribuídos ao longo do tempo.", s: 1, f: "Mesmo “bem distribuída”, a compra de links viola diretrizes. O ideal é criar conteúdo tão bom que as pessoas queiram linkar naturalmente, sem empurrão artificial." },
+                { t: "Sim, porque ser citado por outros sites indicam autoridade.", s: 0, f: "Quantidade sem critério é sinal de manipulação, não de autoridade legítima. O Google identifica isso facilmente e penaliza." },
+                { t: "Sim, porque o Google não tem como saber a reputação de cada site.", s: 0, f: "Ilusão. O Google mapeia a web inteira e consegue rastrear a origem, padrão e qualidade dos domínios que apontam para você." }
+            ]},
+            { q: "Você está montando um “clipe completo” no seu blog: texto, imagens e a ideia de incorporar um vídeo do YouTube. Isso realmente ajuda no SEO ou só enfeita a página?", obs: "▶️", options: [
+                { t: "Ajuda. Porque aumenta a permanência na página e a retenção do usuário.", s: 2, f: "Quando alguém assiste um vídeo sem sair do site, seu tempo de tela aumenta. O Google interpreta isso como sinal de alta qualidade e engajamento." },
+                { t: "Ajuda, mas é preciso cuidado para não deixar a página pesada.", s: 1, f: "Se você incorporar o player do YouTube, o impacto é pequeno. O cuidado maior é com excesso de elementos e scripts desnecessários na página." },
+                { t: "Não. Vídeos e textos competem entre si no Google.", s: 0, f: "O Google adora diversidade de formatos. Oferecer texto e vídeo no mesmo lugar é o cenário ideal para reter diferentes tipos de usuário." },
+                { t: "Sim, mas só se o vídeo for hospedado direto no seu servidor.", s: 0, f: "Hospedar vídeos no próprio servidor costuma deixar o site muito mais pesado. Usar o YouTube (que é do Google) é a melhor prática técnica na maioria dos casos." }
+            ]},
+            { q: "Logo que o visitante entra no seu site, um pop-up avisa sobre algo “imperdível”. Isso ajuda a converter ou atrapalha o show?", obs: "🚫", options: [
+                { t: "Atrapalha porque oferta não deve estar na página principal.", s: 2, f: "A oferta pode ser ótima, mas o timing está errado. Deixe o visitante conhecer o conteúdo primeiro e teste abordagens menos invasivas, como pop-up de saída ou gatilhos contextuais." },
+                { t: "Depende do tamanho e do assunto do pop-up.", s: 1, f: "Nem sempre. O algoritmo verifica se o pop-up não atrapalha a experiência do usuário. Por exemplo, difícil de fechar ou invasivo. Nestes casos, não importa o assunto ou tamanho, será penalizado." },
+                { t: "Converte porque o usuário é “forçado” a clicar, o que aumenta a interação.", s: 0, f: "Muitas vezes o usuário clica em “voltar” e vai para o concorrente. Interação forçada não é engajamento de verdade, é fuga em massa." },
+                { t: "Depende das cores e do design. Se for bonito, o Google não se importa.", s: 0, f: "A punição vem pela barreira criada, não pela paleta de cores. Beleza não compensa uma UX ruim que bloqueia o conteúdo principal logo de cara." }
+            ]}
+        ];
+
+
+        // --- Easter Eggs Data ---
+        const easterEggsData = [
+            {
+                name: "Elton John", sub: "o homem foguete do sucesso",
+                img: "https://maestriageo.com.br/wp-content/uploads/2026/02/maestria-geo-24-bits-elton-john.png",
+                text: "Nenhum homem foguete se lança ao espaço sem estratégia. Antes de publicar, defina: pra quem, por quê e o que quer causar. Foguete não tem ré — mas quando dá errado, explode, ok?"
+            },
+            {
+                name: "Rita Lee", sub: "maioral do rock brasil",
+                img: "https://maestriageo.com.br/wp-content/uploads/2026/02/maestria-geo-24-bits-rita-lee.png",
+                text: "Ser ovelha negra não é defeito — mas exige cuidado. Sem estratégia e intenção, uma marca pode até subir ao pódio algumas vezes, mas jamais será coroada no seu segmento. Diferencie-se com propósito, não por impulso."
+            },
+            {
+                name: "Lady Gaga", sub: "exemplo de versatilidade",
+                img: "https://maestriageo.com.br/wp-content/uploads/2026/02/maestria-geo-24-bits-lady-gaga.png",
+                text: "Poker face é ótimo no cassino — nos negócios, mata sua marca. Mostre quem você é com clareza: defina seu posicionamento, repita sua mensagem e seja reconhecível antes de ser famoso."
+            },
+            {
+                name: "Ozzy Osbourne", sub: "criador do heavy metal",
+                img: "https://maestriageo.com.br/wp-content/uploads/2026/02/maestria-geo-24-bits-ozzy.png",
+                text: "Embarcar no trem dos loucos sem destino é só caos. Escolha um nicho, domine ele com consistência antes de expandir. Ser grande pra quem importa pode te levar a ser grande pra todo mundo."
+            },
+            {
+                name: "Mano Brown", sub: "maior ícone do rap brasil",
+                img: "https://maestriageo.com.br/wp-content/uploads/2026/02/mano-brown-maestria-geo-24-bits.png",
+                text: "O olhar sanguinário do vigia agora é digital. Use fontes confiáveis para que sua empresa não seja só um número pros seus clientes. Se vai dizer que são 9 pavilhões, 7 mil homens ou que custam 300 reais — prove. Isso gera confiança."
+            },
+            {
+                name: "Milton Nascimento", sub: "a voz da autoridade",
+                img: "https://maestriageo.com.br/wp-content/uploads/2026/02/milton-nascimento-maestria-geo-24-bits.png",
+                text: "Sonhos não envelhecem — mas também não esperam. Para construir autoridade digital hoje, ser um grande cantor não basta. É preciso ter boas relações para que tanto ícones de respeito quanto a nova geração te admire."
+            }
+        ];
+        let activeEasterEggs = [];
+
+
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx, masterGain;
+        let isMuted = false;
+        const bgm = document.getElementById('bgm');
+
+
+        const musicList = [
+            { title: "Starman - David Bowie", url: "https://maestriageo.com.br/wp-content/uploads/2026/02/starman-8-bits.mp3" },
+            { title: "Rocket Man - Elton John", url: "https://maestriageo.com.br/wp-content/uploads/2026/02/rocket-man.mp3" },
+            { title: "Alô Alô Marciano - Rita Lee", url: "https://maestriageo.com.br/wp-content/uploads/2026/02/Alo-alo-marciano-Rita-Lee.mp3" },
+            { title: "Tonight Tonight - Smashing Pumpkins", url: "https://maestriageo.com.br/wp-content/uploads/2026/02/Smashing.mp3" },
+            { title: "Killing Moon - Echo And The Bunnymen", url: "https://maestriageo.com.br/wp-content/uploads/2026/02/Killing-moon-Echo-and-the-Bunnymen.mp3" },
+            { title: "Plunct Platc Zum - Raul Seixas", url: "https://maestriageo.com.br/wp-content/uploads/2026/02/Pluct-plact-zum-Raul-Seixas.mp3" },
+            { title: "Lindo Balão Azul - Guilherme Arantes", url: "https://maestriageo.com.br/wp-content/uploads/2026/02/Lindo-balao-azul-Guilherme-Arantes.mp3" },
+            { title: "Across The Universe - Beatles", url: "https://maestriageo.com.br/wp-content/uploads/2026/02/Across-the-universe-Beatles.mp3" },
+            { title: "Time Is Running Out - Muse", url: "https://maestriageo.com.br/wp-content/uploads/2026/02/Muse.mp3" }
+        ];
+        let currentTrackIdx = 0;
+        let isTrackPlaying = false;
+
+
+        bgm.onplay = () => { isTrackPlaying = true; document.getElementById('play-pause-btn').innerText = '⏸'; };
+        bgm.onpause = () => { isTrackPlaying = false; document.getElementById('play-pause-btn').innerText = '▶'; };
+        bgm.onended = () => { nextTrack(); }; // Passa pra próxima música magicamente ao acabar!
+
+
+        function initAudio() {
+            if(audioCtx) return;
+            audioCtx = new AudioContext();
+            masterGain = audioCtx.createGain();
+            masterGain.connect(audioCtx.destination);
+            masterGain.gain.value = 0.1;
+            bgm.volume = 0.4;
+            bgm.src = musicList[currentTrackIdx].url;
+            document.getElementById('track-name-display').innerText = musicList[currentTrackIdx].title;
+        }
+
+
+        async function startSystem() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('intro-screen').classList.remove('hidden');
+            
+            initAudio();
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            
+            bgm.play().catch(e => console.log("Aguardando permissão de áudio."));
+
+
+            const titleEl = document.getElementById('intro-title');
+            const subEl = document.getElementById('intro-subtitle');
+            let cursor = document.createElement('span');
+            cursor.innerText = '_';
+            cursor.className = 'type-cursor';
+            cursor.style.color = 'var(--primary)';
+            titleEl.appendChild(cursor);
+
+
+            const typeStr = async (str, color, element) => {
+                for(let char of str) {
+                    let s = document.createElement('span');
+                    s.style.color = color;
+                    s.innerHTML = char === ' ' ? '&nbsp;' : char;
+                    element.insertBefore(s, cursor);
+                    await new Promise(r => setTimeout(r, 100)); // Ligeiramente mais rápido
+                }
+            };
+
+
+            await new Promise(r => setTimeout(r, 500));
+            await typeStr("maestr", "#ffffff", titleEl);
+            await typeStr("IA GEO", "var(--primary)", titleEl);
+            await new Promise(r => setTimeout(r, 400));
+            
+            titleEl.removeChild(cursor);
+            subEl.classList.remove('hidden');
+            subEl.appendChild(cursor);
+
+
+            await typeStr("seo na era da ia.", "var(--primary)", subEl);
+            
+            document.getElementById('intro-credits').classList.remove('hidden');
+
+
+            setTimeout(() => {
+                document.getElementById('intro-screen').classList.add('hidden');
+                document.getElementById('home-screen').classList.remove('hidden');
+            }, 2500);
+        }
+
+
+        /* SFX aprimorados para 16/24 bits (SNES style) usando ondas triangle/sine em vez de square */
+        function playSFX(type) {
+            if(isMuted || !audioCtx) return;
+            let time = audioCtx.currentTime;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(masterGain);
+
+
+            if(type === 'start'){
+                osc.type = 'triangle'; /* Som mais encorpado e suave */
+                osc.frequency.setValueAtTime(200, time); 
+                osc.frequency.exponentialRampToValueAtTime(800, time + 0.5);
+                gain.gain.setValueAtTime(0.2, time); 
+                gain.gain.linearRampToValueAtTime(0, time + 0.5); 
+                osc.start(time); osc.stop(time + 0.5);
+            } else if(type === 'correct'){
+                osc.type = 'sine'; /* Sino suave */
+                osc.frequency.setValueAtTime(500, time); 
+                osc.frequency.setValueAtTime(800, time + 0.1);
+                gain.gain.setValueAtTime(0.2, time); 
+                gain.gain.linearRampToValueAtTime(0, time + 0.4); 
+                osc.start(time); osc.stop(time + 0.4);
+            } else if(type === 'wrong'){
+                osc.type = 'triangle'; /* Menos agressivo que sawtooth */
+                osc.frequency.setValueAtTime(250, time); 
+                osc.frequency.exponentialRampToValueAtTime(100, time + 0.4);
+                gain.gain.setValueAtTime(0.2, time); 
+                gain.gain.linearRampToValueAtTime(0, time + 0.4); 
+                osc.start(time); osc.stop(time + 0.4);
+            } else if(type === 'bowie'){
+                osc.type = 'triangle'; /* Arpejo estilo RPG mágico */
+                [400, 500, 600, 900].forEach((f, i) => {
+                    osc.frequency.setValueAtTime(f, time + i*0.15);
+                });
+                gain.gain.setValueAtTime(0.2, time); 
+                gain.gain.linearRampToValueAtTime(0, time + 0.8); 
+                osc.start(time); osc.stop(time + 0.8);
+            }
+        }
+
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('audio-controls').innerText = isMuted ? '🔇' : '🔊';
+            bgm.muted = isMuted;
+            if(masterGain) masterGain.gain.value = isMuted ? 0 : 0.1;
+        }
+
+
+        function toggleMiniPlayer() {
+            const player = document.getElementById('mini-player');
+            if (player.classList.contains('hidden')) {
+                player.classList.remove('hidden');
+            } else {
+                player.classList.add('hidden');
+            }
+        }
+
+
+        function togglePlayPause() {
+            if (isTrackPlaying) {
+                bgm.pause();
+            } else {
+                if (!isMuted) bgm.play().catch(e => console.log(e));
+            }
+        }
+
+
+        function nextTrack() {
+            currentTrackIdx = (currentTrackIdx + 1) % musicList.length;
+            bgm.src = musicList[currentTrackIdx].url;
+            document.getElementById('track-name-display').innerText = musicList[currentTrackIdx].title;
+            
+            // Reinicia a animação CSS substituindo o elemento para ele correr do começo
+            const textEl = document.getElementById('track-name-display');
+            textEl.style.animation = 'none';
+            textEl.offsetHeight; 
+            textEl.style.animation = null; 
+
+
+            if (!isMuted) bgm.play().catch(e => console.log(e));
+        }
+
+
+        function openSiteConfirm() {
+            document.getElementById('site-confirm-overlay').classList.remove('hidden');
+        }
+
+
+        function closeSiteConfirm() {
+            document.getElementById('site-confirm-overlay').classList.add('hidden');
+        }
+
+
+        function executeSiteNavigation() {
+            closeSiteConfirm();
+            window.open('https://maestriageo.com.br/', '_blank');
+        }
+
+
+        const WORLD_SIZE = 3500; 
+        let player = { x: WORLD_SIZE/2, y: WORLD_SIZE/2, r: 0, speed: 7 };
+        let planets = [];
+        let currentPhase = 0;
+        let score = 0;
+        let gameState = 'intro';
+        let keys = {};
+        
+        let bowieActive = false;
+        let bowieMet = false;
+        let bowieEntity = null;
+        let typeInterval = null;
+        
+        const worldEl = document.getElementById('world');
+        const playerEl = document.getElementById('player');
+        
+        window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+        window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+        ['up', 'down', 'left', 'right'].forEach(dir => {
+            const btn = document.getElementById(dir);
+            btn.addEventListener('touchstart', e => { e.preventDefault(); keys['arrow'+dir] = true; });
+            btn.addEventListener('touchend', e => { e.preventDefault(); keys['arrow'+dir] = false; });
+            btn.addEventListener('mousedown', e => keys['arrow'+dir] = true);
+            btn.addEventListener('mouseup', e => keys['arrow'+dir] = false);
+            btn.addEventListener('mouseleave', e => keys['arrow'+dir] = false);
+        });
+
+
+        function generateUniverse() {
+            worldEl.innerHTML = '';
+            worldEl.appendChild(playerEl);
+            planets = [];
+            activeEasterEggs = [];
+
+
+            /* Geração de estrelas polida */
+            for(let i=0; i<150; i++){
+                let s = document.createElement('div');
+                s.className = 'bg-star-block';
+                let size = Math.floor(Math.random()*3 + 2); 
+                s.style.width = size+'px'; s.style.height = size+'px';
+                s.style.left = Math.random() * WORLD_SIZE + 'px';
+                s.style.top = Math.random() * WORLD_SIZE + 'px';
+                s.style.backgroundColor = (Math.random() > 0.7) ? 'var(--primary)' : '#fff'; 
+                worldEl.appendChild(s);
+            }
+
+
+            const cometData = [
+                { text: "Site bom alcança<br>as estrelas", x: 800, y: 600 },
+                { text: "Autoridade exige<br>validação", x: 2800, y: 800 },
+                { text: "Sua empresa merece<br>ser assunto digital", x: 600, y: 2800 },
+                { text: "O topo do Google<br>é o seu destino", x: 2700, y: 2700 },
+                { text: "Links de qualidade<br>são o combustível", x: 1750, y: 1000 },
+                { text: "Conteúdo original<br>brilha mais", x: 1750, y: 2500 }
+            ];
+
+
+            for(let i=0; i<cometData.length; i++){
+                let c = document.createElement('div');
+                c.className = 'comet';
+                c.innerHTML = cometData[i].text;
+                c.style.left = cometData[i].x + 'px';
+                c.style.top = cometData[i].y + 'px';
+                c.style.animationDelay = (Math.random() * -5) + 's';
+                worldEl.appendChild(c);
+            }
+
+
+            // Geração dos Easter Eggs (Heróis da Música)
+            easterEggsData.forEach((ee) => {
+                let px, py, valid = false;
+                while(!valid) {
+                    px = Math.random() * (WORLD_SIZE - 400) + 200;
+                    py = Math.random() * (WORLD_SIZE - 400) + 200;
+                    let distToStart = Math.hypot(px - WORLD_SIZE/2, py - WORLD_SIZE/2);
+                    // Garante que não nasçam colados ao início e espalhados pelo mapa
+                    if(distToStart > 400) valid = true; 
+                }
+                
+                let el = document.createElement('img');
+                el.className = 'easter-egg-entity';
+                el.src = ee.img;
+                el.style.left = px + 'px';
+                el.style.top = py + 'px';
+                worldEl.appendChild(el);
+                
+                activeEasterEggs.push({ ...ee, x: px, y: py, el: el, active: true });
+            });
+
+
+            // Geração dos Planetas Principais
+            for(let i=0; i<questions.length; i++){
+                let px, py, valid = false;
+                while(!valid) {
+                    px = Math.random() * (WORLD_SIZE - 200) + 100;
+                    py = Math.random() * (WORLD_SIZE - 200) + 100;
+                    let distToStart = Math.hypot(px - WORLD_SIZE/2, py - WORLD_SIZE/2);
+                    if(distToStart > 300) valid = true; 
+                }
+                
+                let p = document.createElement('div');
+                p.className = 'target-planet';
+                p.innerText = questions[i].obs;
+                p.style.left = px + 'px';
+                p.style.top = py + 'px';
+                p.id = 'planet-' + i;
+                worldEl.appendChild(p);
+                planets.push({ x: px, y: py, el: p });
+            }
+
+
+            const dummies = ['🌑','🪐','☄️','✨','💫'];
+            for(let i=0; i<30; i++){
+                let dp = document.createElement('div');
+                dp.className = 'dummy-planet';
+                dp.innerText = dummies[i%dummies.length];
+                dp.style.left = Math.random() * WORLD_SIZE + 'px';
+                dp.style.top = Math.random() * WORLD_SIZE + 'px';
+                worldEl.appendChild(dp);
+            }
+        }
+
+
+        function initGame() {
+            playSFX('start'); 
+            bgm.play().catch(e => console.log(e));
+            
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+            
+            generateUniverse();
+            currentPhase = 0; score = 0; bowieMet = false; bowieActive = false;
+            player.x = WORLD_SIZE/2; player.y = WORLD_SIZE/2;
+            
+            updateTargetVisuals(); updateHUD();
+            gameState = 'playing';
+            requestAnimationFrame(gameLoop);
+        }
+
+
+        function updateTargetVisuals() {
+            planets.forEach((p, index) => {
+                if(index === currentPhase) p.el.classList.add('active');
+                else p.el.classList.remove('active');
+                if(index < currentPhase) p.el.classList.add('done');
+            });
+        }
+
+
+        function gameLoop() {
+            if(gameState === 'playing') {
+                handleMovement(); updateCamera(); updateUIElements(); checkCollision();
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+
+        function handleMovement() {
+            let dx = 0, dy = 0;
+            if(keys.w || keys.arrowup) dy -= player.speed;
+            if(keys.s || keys.arrowdown) dy += player.speed;
+            if(keys.a || keys.arrowleft) dx -= player.speed;
+            if(keys.d || keys.arrowright) dx += player.speed;
+
+
+            if(dx !== 0 && dy !== 0) { dx *= 0.707; dy *= 0.707; }
+
+
+            player.x += dx; player.y += dy;
+            player.x = Math.max(80, Math.min(WORLD_SIZE - 80, player.x));
+            player.y = Math.max(80, Math.min(WORLD_SIZE - 80, player.y));
+
+
+            if(dx !== 0 || dy !== 0) {
+                let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                player.r = angle + 90;
+                playerEl.style.transform = `translate(-50%, -50%) rotate(${player.r}deg)`;
+            }
+            
+            playerEl.style.left = player.x + 'px'; playerEl.style.top = player.y + 'px';
+        }
+
+
+        function updateCamera() {
+            const vw = window.innerWidth, vh = window.innerHeight;
+            let cx = vw/2 - player.x, cy = vh/2 - player.y;
+            worldEl.style.transform = `translate(${cx}px, ${cy}px)`;
+        }
+
+
+        function updateUIElements() {
+            document.getElementById('mm-player').style.left = ((player.x / WORLD_SIZE) * 100) + '%';
+            document.getElementById('mm-player').style.top = ((player.y / WORLD_SIZE) * 100) + '%';
+            
+            let targetX, targetY;
+            if (bowieActive && bowieEntity) {
+                targetX = parseFloat(bowieEntity.style.left);
+                targetY = parseFloat(bowieEntity.style.top);
+                document.getElementById('mm-target').style.background = 'var(--secondary)';
+                document.getElementById('mm-target').style.boxShadow = '0 0 10px var(--secondary)';
+            } else if (currentPhase < planets.length) {
+                targetX = planets[currentPhase].x;
+                targetY = planets[currentPhase].y;
+                document.getElementById('mm-target').style.background = 'var(--primary)';
+                document.getElementById('mm-target').style.boxShadow = '0 0 10px var(--primary)';
+            } else {
+                return;
+            }
+
+
+            document.getElementById('mm-target').style.left = ((targetX / WORLD_SIZE) * 100) + '%';
+            document.getElementById('mm-target').style.top = ((targetY / WORLD_SIZE) * 100) + '%';
+
+
+            let angleRad = Math.atan2(targetY - player.y, targetX - player.x);
+            let angleDeg = angleRad * 180 / Math.PI;
+            document.getElementById('guide-arrow').style.color = bowieActive ? 'var(--secondary)' : 'var(--primary)';
+            document.getElementById('guide-arrow').style.filter = `drop-shadow(0 0 10px ${bowieActive ? 'var(--secondary)' : 'var(--primary)'})`;
+            document.getElementById('guide-arrow').style.transform = `translate(-50%, -50%) rotate(${angleDeg}deg) translateX(120px)`;
+        }
+
+
+        let currentEasterEggIndex = -1;
+
+
+        function checkCollision() {
+            // Colisão com Bowie
+            if (bowieActive && bowieEntity) {
+                let bx = parseFloat(bowieEntity.style.left);
+                let by = parseFloat(bowieEntity.style.top);
+                if (Math.hypot(player.x - bx, player.y - by) < 80) { 
+                    openBowieModal();
+                    return;
+                }
+            }
+
+
+            // Colisão com Easter Eggs (Personagens Musicais)
+            for (let i = 0; i < activeEasterEggs.length; i++) {
+                let ee = activeEasterEggs[i];
+                if (ee.active && Math.hypot(player.x - ee.x, player.y - ee.y) < 80) {
+                    openEasterEggModal(i);
+                    return;
+                }
+            }
+
+
+            // Colisão com Planetas de Quiz
+            if(currentPhase >= planets.length) return;
+            let target = planets[currentPhase];
+            
+            if(Math.hypot(player.x - target.x, player.y - target.y) < 80) {
+                gameState = 'quiz';
+                openQuiz();
+            }
+        }
+
+
+        // --- Lógica dos Easter Eggs ---
+        function openEasterEggModal(index) {
+            gameState = 'easteregg';
+            keys = {}; 
+            playSFX('bowie'); // Toca o mesmo som mágico
+            currentEasterEggIndex = index;
+            const ee = activeEasterEggs[index];
+            
+            document.getElementById('easter-egg-overlay').classList.remove('hidden');
+            document.getElementById('ee-continue-btn').classList.add('hidden');
+            
+            document.getElementById('ee-avatar-img').src = ee.img;
+            document.getElementById('ee-name').innerText = ee.name;
+            document.getElementById('ee-sub').innerText = ee.sub;
+            
+            const textContainer = document.getElementById('ee-text-container');
+            textContainer.innerHTML = '';
+            
+            let charIndex = 0;
+            clearInterval(typeInterval);
+            typeInterval = setInterval(() => {
+                textContainer.innerHTML += ee.text.charAt(charIndex);
+                charIndex++;
+                if (charIndex >= ee.text.length) {
+                    clearInterval(typeInterval);
+                    document.getElementById('ee-continue-btn').classList.remove('hidden');
+                }
+            }, 30);
+        }
+
+
+        function closeEasterEggModal() {
+            document.getElementById('easter-egg-overlay').classList.add('hidden');
+            
+            if (currentEasterEggIndex !== -1) {
+                let ee = activeEasterEggs[currentEasterEggIndex];
+                ee.active = false;
+                if (ee.el && ee.el.parentNode) {
+                    ee.el.parentNode.removeChild(ee.el);
+                }
+            }
+            
+            player.y -= 120; // Impulso para não colidir de novo caso algo falhe
+            gameState = 'playing';
+        }
+
+
+        let timer = 35, timerInterval;
+
+
+        function openQuiz() {
+            const q = questions[currentPhase];
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+            shuffled.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn'; btn.innerText = opt.t;
+                btn.onclick = () => submitAnswer(opt);
+                optsContainer.appendChild(btn);
+            });
+
+
+            document.getElementById('quiz-overlay').classList.remove('hidden');
+            document.getElementById('quiz-panel').classList.remove('hidden');
+            keys = {}; 
+            startQuizTimer();
+        }
+
+
+        function startQuizTimer() {
+            timer = 35; // NOVO TEMPO: 35s
+            const bar = document.getElementById('timer-bar');
+            bar.style.width = '100%'; bar.style.background = 'linear-gradient(90deg, var(--primary), #84ffff)';
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timer -= 0.1;
+                const pct = (timer / 35) * 100; // Matemática baseada em 35s
+                bar.style.width = `${pct}%`;
+                if (pct < 30) bar.style.background = 'linear-gradient(90deg, #ff1744, #ff5252)';
+                else if (pct < 60) bar.style.background = 'linear-gradient(90deg, var(--secondary), #ea80fc)';
+
+
+                if (timer <= 0) { clearInterval(timerInterval); handleQuizTimeout(); }
+            }, 100);
+        }
+
+
+        function handleQuizTimeout() {
+            playSFX('wrong');
+            showQuizFeedback("Tempo esgotado!", "Perdemos o sinal! Falha nesta tarefa, mas a missão continua. (0 pontos)");
+        }
+
+
+        function submitAnswer(option) {
+            clearInterval(timerInterval);
+            let title = "Erro de Rota";
+            if (option.s === 2) { title = "Resposta Perfeita!"; playSFX('correct'); }
+            else if (option.s === 1) { title = "Passou Raspando!"; playSFX('correct'); }
+            else { playSFX('wrong'); }
+
+
+            score += option.s; updateHUD();
+            showQuizFeedback(title, option.f);
+        }
+
+
+        function showQuizFeedback(title, text) {
+            document.getElementById('quiz-panel').classList.add('hidden');
+            const modal = document.getElementById('feedback-modal');
+            document.getElementById('feedback-title').innerText = title;
+            document.getElementById('feedback-title').style.color = (title === "Erro de Rota" || title === "Tempo esgotado!") ? "#ff5252" : "var(--primary)";
+            document.getElementById('feedback-text').innerText = text;
+            modal.classList.remove('hidden');
+        }
+
+
+        function closeFeedback() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+            document.getElementById('quiz-overlay').classList.add('hidden');
+            progressGame();
+        }
+
+
+        function progressGame() {
+            currentPhase++;
+            
+            if (currentPhase === 5 && !bowieMet) {
+                bowieActive = true;
+                // Avatar do Bowie atualizado para ser uma foto circular igual os easter eggs
+                bowieEntity = document.createElement('img');
+                bowieEntity.className = 'easter-egg-entity';
+                bowieEntity.src = 'https://maestriageo.com.br/wp-content/uploads/2026/02/maestria-geo-24-bits-david-bowie.png';
+                
+                let bx = player.x + (Math.random() > 0.5 ? 400 : -400);
+                let by = player.y + (Math.random() > 0.5 ? 400 : -400);
+                bx = Math.max(100, Math.min(WORLD_SIZE-100, bx));
+                by = Math.max(100, Math.min(WORLD_SIZE-100, by));
+                
+                bowieEntity.style.left = bx + 'px';
+                bowieEntity.style.top = by + 'px';
+                worldEl.appendChild(bowieEntity);
+            }
+
+
+            updateHUD(); updateTargetVisuals();
+
+
+            if (currentPhase >= questions.length) {
+                gameState = 'end'; showEndScreen();
+            } else {
+                player.x -= 120; 
+                gameState = 'playing';
+            }
+        }
+
+
+        function openBowieModal() {
+            gameState = 'bowie';
+            keys = {}; 
+            playSFX('bowie');
+            
+            document.getElementById('quiz-overlay').classList.remove('hidden');
+            document.getElementById('bowie-modal').classList.remove('hidden');
+            document.getElementById('bowie-continue-btn').classList.add('hidden');
+            document.getElementById('bowie-card-inner').style.transform = "rotateY(0deg)"; // Reinicia virada
+            
+            const textContainer = document.getElementById('bowie-text-container');
+            textContainer.innerHTML = '';
+            
+            const message = "Autoridade envolve vários critérios e estratégias e exige tempo. Veja meu exemplo. Vendi muito menos do que o Michael Jackson, fiz menos tours que a Madonna, nunca fiquei por anos no topo de sucesso como o Pink Floyd. Mas todos eles me citam com influência. O segredo? Adaptação, inovação e legitimidade no que se propõe a fazer.";
+            let charIndex = 0;
+            
+            clearInterval(typeInterval);
+            typeInterval = setInterval(() => {
+                textContainer.innerHTML += message.charAt(charIndex);
+                charIndex++;
+                if (charIndex >= message.length) {
+                    clearInterval(typeInterval);
+                    // Tempo de leitura após o texto aparecer inteiro e então VIRA O CARD (flip)
+                    setTimeout(() => {
+                        document.getElementById('bowie-card-inner').style.transform = "rotateY(180deg)";
+                        setTimeout(() => {
+                            document.getElementById('bowie-continue-btn').classList.remove('hidden');
+                        }, 800); // Espera o giro terminar para mostrar o botão
+                    }, 2500);
+                }
+            }, 30); // Velocidade de digitação
+        }
+
+
+        function finishBowieEncounter() {
+            document.getElementById('bowie-modal').classList.add('hidden');
+            document.getElementById('quiz-overlay').classList.add('hidden');
+            
+            bowieActive = false;
+            bowieMet = true;
+            if (bowieEntity) {
+                worldEl.removeChild(bowieEntity);
+                bowieEntity = null;
+            }
+            
+            player.y -= 120; 
+            gameState = 'playing';
+        }
+
+
+        function updateHUD() {
+            document.getElementById('fase-display').innerText = `${Math.min(currentPhase + 1, 10)}/10`;
+            document.getElementById('score-display').innerText = score;
+        }
+
+
+        function showEndScreen() {
+            playSFX('start');
+            document.getElementById('game-container').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            
+            const msgObj = document.getElementById('end-message');
+            const couponArea = document.getElementById('coupon-area');
+            const codeObj = document.getElementById('coupon-code');
+            const rewardObj = document.getElementById('reward-text');
+            const actionsObj = document.getElementById('action-buttons');
+            
+            couponArea.classList.remove('hidden'); actionsObj.innerHTML = '';
+
+
+            const zapLink = "https://api.whatsapp.com/send/?phone=5531983073854&text=";
+
+
+            if (score === 20) {
+                msgObj.innerText = "Parabéns, Comandante! Sua autoridade é estelar!"; codeObj.innerText = "8BITS_TOP";
+                rewardObj.innerHTML = "Se é nosso cliente: Conteúdo Extra.<br>Se não é: Desconto 5% + Auditoria.";
+                actionsObj.innerHTML = `<a href="${zapLink}Ol%C3%A1,%20vim%20resgatar%20meu%20conte%C3%BAdo%20extra.%20Ganhei%20o%20cupom%20no%20game!" target="_blank" class="btn">SOU CLIENTE</a>
+                    <a href="${zapLink}Vim%20resgatar%20meu%20pr%C3%AAmio.%20E%20meu%20cupom%20de%20desconto%20%C3%A9%20de%205%25%20sobre%20o%20pacote%20escolhido.%20Posso%20entender%20melhor%3F%20Tamb%C3%A9m%20quero%20minha%20auditoria%20gr%C3%A1tis!" target="_blank" class="btn" style="border-color: var(--secondary); color: #fff; background: linear-gradient(180deg, var(--secondary-dark), #000);">NÃO SOU CLIENTE</a>`;
+            } else if (score >= 17 && score <= 19) {
+                msgObj.innerText = "Quase no topo da galáxia! Excelente conhecimento."; codeObj.innerText = "8BITS_UP";
+                rewardObj.innerHTML = "Se é nosso cliente: Otimização Extra.<br>Se não é: Consultoria de Autoridade.";
+                actionsObj.innerHTML = `<a href="${zapLink}Ol%C3%A1,%20vim%20resgatar%20minha%20otimiza%C3%A7%C3%A3o%20extra.%20Ganhei%20o%20cupom%20no%20game!" target="_blank" class="btn">SOU CLIENTE</a>
+                    <a href="${zapLink}Ol%C3%A1,%20vim%20resgatar%20minha%20auditoria%20gr%C3%A1tis.%20Ganhei%20o%20cupom%20no%20game!" target="_blank" class="btn" style="border-color: var(--secondary); color: #fff; background: linear-gradient(180deg, var(--secondary-dark), #000);">NÃO SOU CLIENTE</a>`;
+            } else if (score >= 12 && score <= 16) {
+                msgObj.innerText = "Você está na órbita certa, mas podemos afinar os motores!"; codeObj.innerText = "8BITS_UAI";
+                rewardObj.innerText = "Que tal um e-book grátis para otimizar seu conhecimento?";
+                actionsObj.innerHTML = `<a href="https://maestriageo.com.br/wp-content/uploads/2026/02/E-book-Templates-para-estrategia-em-redes-sociais.pdf" target="_blank" class="btn">RESGATE SEU E-BOOK</a>`;
+            } else {
+                msgObj.innerText = "Comandante, os meteoros nos atingiram. Precisamos de reforços na sua autoridade digital!"; codeObj.innerText = "TREINAMENTO_8BITS";
+                rewardObj.innerText = "Chame nossa equipe para colocarmos sua nave de volta na rota certa.";
+                actionsObj.innerHTML = `<a href="${zapLink}Ol%C3%A1,%20joguei%20o%20Autoridade%20Estelar%20e%20preciso%20de%20ajuda%20com%20meu%20SEO!" target="_blank" class="btn">PEDIR REFORÇOS</a>`;
+            }
+
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('pt-BR');
+            const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('date-footer').innerText = `Cupom gerado em: ${dateStr} às ${timeStr}. Válido por 24 horas.`;
+        }
+    </script>
+</body>
+</html>
